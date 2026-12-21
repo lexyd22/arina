@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для Арины</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем Google Fonts: Cormorant Garamond и Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        velvet: '#070913',
+                        amberGlow: '#f5c27b',
+                        peachGlow: '#ff9a9e',
+                        lilacGlow: '#f6d5f7',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базовые переменные для двух режимов атмосферы: Глубокая ночь и Тёплый закат */
+        :root {
+            --bg-top: #070913;
+            --bg-mid: #121528;
+            --bg-bot: #1b152a;
+            --accent-gold: #f5c27b;
+            --accent-peach: #ff9a9e;
+            --accent-lilac: #f6d5f7;
+            --glass-bg: rgba(18, 20, 38, 0.52);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-hover: rgba(255, 255, 255, 0.22);
+        }
+
+        body.sunset-mode {
+            --bg-top: #160c1d;
+            --bg-mid: #2a162d;
+            --bg-bot: #361b29;
+            --glass-bg: rgba(38, 20, 42, 0.52);
+            --glass-border: rgba(255, 210, 195, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Деликатное мерцание имени Арина */
+        @keyframes nameShimmer {
+            0%, 100% {
+                text-shadow: 0 0 24px rgba(245, 194, 123, 0.35), 0 0 55px rgba(255, 154, 158, 0.2);
+                filter: brightness(1);
+            }
+            50% {
+                text-shadow: 0 0 34px rgba(245, 194, 123, 0.6), 0 0 70px rgba(246, 213, 247, 0.35);
+                filter: brightness(1.08);
+            }
+        }
+
+        .arina-title {
+            background: linear-gradient(135deg, #fff8eb 0%, #f5c27b 45%, #ff9a9e 85%, #f6d5f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: nameShimmer 5s ease-in-out infinite;
+        }
+
+        /* Карточка с премиальным матовым стеклом */
+        .velvet-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 
+                0 20px 50px -15px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), 
+                        border-color 0.35s ease, 
+                        background 1.2s ease,
+                        box-shadow 0.35s ease;
+        }
+
+        .velvet-glass:hover {
+            border-color: var(--glass-hover);
+        }
+
+        /* Плавное раскрытие карточек */
+        .spec-drawer {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .spec-card.active .spec-drawer {
+            grid-template-rows: 1fr;
+        }
+
+        .spec-inner {
+            overflow: hidden;
+        }
+
+        .spec-card.active {
+            border-color: rgba(245, 194, 123, 0.35);
+            box-shadow: 
+                0 20px 50px -15px rgba(0, 0, 0, 0.7),
+                0 0 28px -8px rgba(245, 194, 123, 0.2),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+        }
+
+        /* Тактильная кнопка с плавным заполнением */
+        .warmth-button {
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(245, 194, 123, 0.38);
+            box-shadow: 0 10px 30px -8px rgba(255, 154, 158, 0.35);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .warmth-button::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, #f5c27b 0%, #ff9a9e 55%, #f6d5f7 100%);
+            opacity: 0.88;
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 0;
+        }
+
+        .warmth-button:hover::before,
+        .warmth-button.filled::before {
+            transform: scaleX(1);
+        }
+
+        .warmth-button:active {
+            transform: scale(0.96);
+        }
+
+        .warmth-button .btn-content {
+            position: relative;
+            z-index: 1;
+            transition: color 0.4s ease;
+        }
+
+        .warmth-button:hover .btn-content,
+        .warmth-button.filled .btn-content {
+            color: #140d18;
+        }
+
+        /* Анимация плавного появления блоков при загрузке */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal-1 { animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .reveal-2 { opacity: 0; animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
+        .reveal-3 { opacity: 0; animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards; }
+        .reveal-4 { opacity: 0; animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards; }
+
+        /* Анимация пульсации сердца в модальном окне */
+        @keyframes heartBeatSlow {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.16); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+            60% { transform: scale(1); }
+        }
+
+        .heart-pulse {
+            display: inline-block;
+            animation: heartBeatSlow 2.4s ease-in-out infinite;
+        }
+
+        /* Состояния всплывающей открытки */
+        .love-modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .love-modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .love-modal-card {
+            transform: translateY(24px) scale(0.94);
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+        }
+
+        .love-modal-backdrop.open .love-modal-card {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-300/30 selection:text-amber-100">
+
+    <!-- Живой Canvas-фон: боке-сферы, звёздное небо, падающие звёзды и круги от касаний -->
+    <canvas id="nightCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Основной контейнер страницы -->
+    <main class="relative z-10 w-full max-w-md mx-auto px-4 sm:px-5 pt-6 pb-14 flex flex-col gap-6">
+
+        <!-- Верхняя панель: индикатор и переключатель атмосферы -->
+        <nav class="reveal-1 flex items-center justify-between gap-2">
+            <div class="velvet-glass px-3.5 py-2 rounded-full flex items-center gap-2.5">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-300 shadow-[0_0_8px_#f5c27b]"></span>
+                </span>
+                <span class="text-xs font-medium tracking-wide text-amber-100/90">Для Арины</span>
+            </div>
+
+            <!-- Переключатель фонового режима -->
+            <button id="themeToggle" type="button" aria-label="Переключить атмосферу"
+                class="velvet-glass px-3.5 py-2 rounded-full flex items-center gap-2 text-xs font-medium text-rose-100/90 hover:text-white cursor-pointer active:scale-95">
+                <span id="themeIcon" class="text-amber-300 transition-transform duration-500">
+                    <!-- Иконка луны -->
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
+                    </svg>
+                </span>
+                <span id="themeLabel">Глубокая ночь</span>
+            </button>
+        </nav>
+
+        <!-- Главная карточка: имя «Арина» и основное признание -->
+        <header class="reveal-2 velvet-glass rounded-[28px] p-6 sm:p-8 relative overflow-hidden">
+            <!-- Тонкий световой блик сверху -->
+            <div class="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-transparent via-amber-200/50 to-transparent"></div>
+
+            <div class="text-center space-y-2 mb-6">
+                <h1 class="arina-title font-serif text-5xl sm:text-6xl font-semibold tracking-tight leading-none py-1">
+                    Арина
+                </h1>
+                <div class="flex items-center justify-center gap-2 pt-1 opacity-70">
+                    <span class="h-[1px] w-10 bg-gradient-to-r from-transparent to-amber-300/60"></span>
+                    <svg class="w-3.5 h-3.5 text-rose-300" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/>
+                    </svg>
+                    <span class="h-[1px] w-10 bg-gradient-to-l from-transparent to-rose-300/60"></span>
+                </div>
+            </div>
+
+            <!-- Главное признание -->
+            <div class="relative">
+                <p id="mainMessage" class="text-[15px] sm:text-base text-slate-100/95 leading-[1.75] font-light text-center transition-all duration-500">
+                    Сильно тебя люблю. Просто знай, что ты самый важный человек в моей жизни.
+                </p>
+            </div>
+        </header>
+
+        <!-- Секция: 4 интерактивные карточки -->
+        <section class="reveal-3 space-y-3" aria-label="Несколько вещей о тебе">
+            <div class="flex items-center justify-between px-1.5">
+                <h2 class="font-serif italic text-xl text-amber-100/95 tracking-wide">
+                    Почему именно ты
+                </h2>
+                <span class="text-[11px] text-rose-200/60">нажми, чтобы открыть</span>
+            </div>
+
+            <!-- Карточка 01 -->
+            <div class="spec-card velvet-glass rounded-2xl cursor-pointer active" role="button" tabindex="0" aria-expanded="true">
+                <div class="p-4 sm:p-4.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-300/10 border border-amber-300/25 flex items-center justify-center text-amber-200 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-amber-200/60">01</div>
+                            <h3 class="text-sm sm:text-[15px] font-medium text-white">Без лишних условий</h3>
+                        </div>
+                    </div>
+                    <svg class="w-4 h-4 text-amber-200/70 transition-transform duration-300 rotate-180 chevron shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+                <div class="spec-drawer">
+                    <div class="spec-inner">
+                        <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-rose-100/85 leading-relaxed border-t border-white/10">
+                            Моё чувство к тебе не зависит от погоды, расстояний или настроения — оно просто есть и греет меня каждую минуту.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 02 -->
+            <div class="spec-card velvet-glass rounded-2xl cursor-pointer" role="button" tabindex="0" aria-expanded="false">
+                <div class="p-4 sm:p-4.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-rose-300/10 border border-rose-300/25 flex items-center justify-center text-rose-200 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-rose-200/60">02</div>
+                            <h3 class="text-sm sm:text-[15px] font-medium text-white">Спокойствие рядом с тобой</h3>
+                        </div>
+                    </div>
+                    <svg class="w-4 h-4 text-rose-200/70 transition-transform duration-300 chevron shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+                <div class="spec-drawer">
+                    <div class="spec-inner">
+                        <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-rose-100/85 leading-relaxed border-t border-white/10">
+                            Когда ты рядом, вся суета и тревоги затихают — остаётся только лёгкость и ощущение, что всё на своих местах.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 03 -->
+            <div class="spec-card velvet-glass rounded-2xl cursor-pointer" role="button" tabindex="0" aria-expanded="false">
+                <div class="p-4 sm:p-4.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-fuchsia-300/10 border border-fuchsia-300/25 flex items-center justify-center text-fuchsia-200 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-fuchsia-200/60">03</div>
+                            <h3 class="text-sm sm:text-[15px] font-medium text-white">Твой голос и улыбка</h3>
+                        </div>
+                    </div>
+                    <svg class="w-4 h-4 text-fuchsia-200/70 transition-transform duration-300 chevron shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+                <div class="spec-drawer">
+                    <div class="spec-inner">
+                        <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-rose-100/85 leading-relaxed border-t border-white/10">
+                            Одно твоё слово или улыбка способны согреть и сделать любой момент особенным.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 04 -->
+            <div class="spec-card velvet-glass rounded-2xl cursor-pointer" role="button" tabindex="0" aria-expanded="false">
+                <div class="p-4 sm:p-4.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-300/10 border border-amber-300/25 flex items-center justify-center text-amber-200 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-amber-200/60">04</div>
+                            <h3 class="text-sm sm:text-[15px] font-medium text-white">Мой самый близкий человек</h3>
+                        </div>
+                    </div>
+                    <svg class="w-4 h-4 text-amber-200/70 transition-transform duration-300 chevron shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+                <div class="spec-drawer">
+                    <div class="spec-inner">
+                        <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-rose-100/85 leading-relaxed border-t border-white/10">
+                            Я люблю в тебе каждую мелочь и каждый день снова выбираю только тебя.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Интерактивный блок: шкала тепла и кнопка -->
+        <section class="reveal-4 velvet-glass rounded-[28px] p-6 text-center space-y-4">
+            <!-- Индикатор уровня тепла -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs px-1">
+                    <span class="text-rose-100/75">Уровень тепла</span>
+                    <span id="warmthPercent" class="font-medium text-amber-200">100%</span>
+                </div>
+                <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                    <div id="warmthBar" class="h-full w-full bg-gradient-to-r from-amber-300 via-rose-300 to-fuchsia-200 rounded-full transition-all duration-700 shadow-[0_0_12px_rgba(245,194,123,0.7)]"></div>
+                </div>
+            </div>
+
+            <!-- Кнопка открытия открытки -->
+            <button id="sendWarmthBtn" type="button"
+                class="warmth-button w-full py-4 px-6 rounded-2xl font-medium text-[15px] text-amber-100 tracking-wide cursor-pointer select-none">
+                <span class="btn-content flex items-center justify-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/>
+                    </svg>
+                    <span id="btnText">Нажми ✨</span>
+                </span>
+            </button>
+
+            <!-- Статус-строка под кнопкой -->
+            <p id="wishBanner" class="text-xs sm:text-sm text-amber-100/75 min-h-[1.5rem] transition-all duration-500">
+                Коснись кнопки, когда дочитаешь.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Всплывающая романтичная открытка -->
+    <div id="loveModal" class="love-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05060d]/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="loveModalTitle">
+        <div class="love-modal-card relative w-full max-w-sm rounded-[32px] p-7 sm:p-8 text-center overflow-hidden border border-amber-200/30 bg-[#14162b]/85 backdrop-blur-2xl shadow-[0_25px_70px_-10px_rgba(0,0,0,0.85),0_0_50px_-12px_rgba(245,194,123,0.35)]">
+            
+            <!-- Мягкое внутреннее свечение -->
+            <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-gradient-to-b from-amber-300/20 via-rose-300/15 to-transparent blur-2xl"></div>
+            <div class="absolute top-0 inset-x-10 h-[1px] bg-gradient-to-r from-transparent via-amber-200/70 to-transparent"></div>
+
+            <!-- Аккуратный крестик для закрытия -->
+            <button id="closeModalBtn" type="button" aria-label="Закрыть открытку"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-rose-100/75 hover:text-white transition-all cursor-pointer active:scale-90">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <!-- Декоративная иконка сверху -->
+            <div class="relative mx-auto mb-4 w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-300/20 to-rose-400/20 border border-amber-200/30 flex items-center justify-center shadow-[0_0_25px_rgba(255,154,158,0.25)]">
+                <span class="heart-pulse text-2xl select-none">❤️</span>
+            </div>
+
+            <!-- Главная фраза -->
+            <h2 id="loveModalTitle" class="arina-title font-serif text-3xl sm:text-4xl font-bold tracking-tight leading-tight mb-3">
+                Я тебя очень люблю ❤️
+            </h2>
+
+            <!-- Выбранное тобой признание -->
+            <p class="text-sm sm:text-[15px] text-rose-100/90 leading-relaxed font-light mb-6">
+                Сильно тебя люблю. Просто знай, что ты самый важный человек в моей жизни.
+            </p>
+
+            <!-- Кнопка «Обнять в ответ» -->
+            <button id="hugBackBtn" type="button"
+                class="w-full py-3.5 px-5 rounded-2xl font-medium text-sm sm:text-[15px] text-[#160d18] bg-gradient-to-r from-amber-200 via-rose-200 to-fuchsia-200 hover:brightness-105 shadow-[0_10px_28px_-6px_rgba(255,154,158,0.55)] transition-all duration-200 cursor-pointer active:scale-95">
+                Обнять в ответ 🤍
+            </button>
+
+            <!-- Статус получения объятия -->
+            <p id="hugStatus" class="mt-3 text-xs font-medium text-amber-200/95 min-h-[1.25rem] opacity-0 transition-opacity duration-300">
+                Объятие получено ✨
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // 1. Интерактивный фон на Canvas: звёзды, падающие звёзды, боке-сферы и круги/частицы от касаний
+        (function initNightSky() {
+            const canvas = document.getElementById('nightCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = 0;
+            let height = 0;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const stars = [];
+            const shootingStars = [];
+            const bokehOrbs = [];
+            const ripples = [];
+            const particles = [];
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            // Создаём звёзды
+            const starCount = Math.min(95, Math.floor((width * height) / 9000));
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.4 + 0.3,
+                    alpha: Math.random() * 0.7 + 0.2,
+                    speed: Math.random() * 0.015 + 0.004,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Создаём мягкие боке-сферы
+            const orbColors = [
+                'rgba(245, 194, 123, 0.09)',
+                'rgba(255, 154, 158, 0.08)',
+                'rgba(246, 213, 247, 0.07)'
+            ];
+            for (let i = 0; i < 5; i++) {
+                bokehOrbs.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 130 + 90,
+                    vx: (Math.random() - 0.5) * 0.22,
+                    vy: (Math.random() - 0.5) * 0.22,
+                    color: orbColors[i % orbColors.length]
+                });
+            }
+
+            // Периодический запуск падающей звезды
+            function spawnShootingStar() {
+                shootingStars.push({
+                    x: Math.random() * width * 0.85,
+                    y: Math.random() * height * 0.4,
+                    len: Math.random() * 90 + 60,
+                    speed: Math.random() * 7 + 6,
+                    angle: Math.PI / 5 + (Math.random() - 0.5) * 0.15,
+                    life: 1
+                });
+            }
+
+            setInterval(() => {
+                if (document.visibilityState === 'visible' && Math.random() > 0.35) {
+                    spawnShootingStar();
+                }
+            }, 4200);
+
+            // Глобальная функция для всплеска сердечек и искр при касании или салюте
+            window.createTouchMagic = function (x, y, count = 7) {
+                ripples.push({
+                    x,
+                    y,
+                    r: 4,
+                    maxR: 65 + Math.random() * 25,
+                    alpha: 0.45
+                });
+
+                const palette = ['#f5c27b', '#ff9a9e', '#f6d5f7', '#fff4d9'];
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                    const velocity = Math.random() * 2.2 + 0.8;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * velocity,
+                        vy: Math.sin(angle) * velocity - 0.8,
+                        size: Math.random() * 5 + 4,
+                        alpha: 1,
+                        decay: Math.random() * 0.014 + 0.012,
+                        color: palette[Math.floor(Math.random() * palette.length)],
+                        isHeart: Math.random() > 0.35
+                    });
+                }
+            };
+
+            // Реакция на касания / клики по фону
+            document.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button') || e.target.closest('.spec-card')) return;
+                window.createTouchMagic(e.clientX, e.clientY, 6);
+            });
+
+            function drawHeart(x, y, size, color, alpha) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, alpha);
+                ctx.fillStyle = color;
+                ctx.translate(x, y);
+                ctx.beginPath();
+                const topCurveHeight = size * 0.3;
+                ctx.moveTo(0, topCurveHeight);
+                ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+                ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.35, 0, size);
+                ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.35, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+                ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Отрисовка мягких боке-сфер
+                for (const orb of bokehOrbs) {
+                    orb.x += orb.vx;
+                    orb.y += orb.vy;
+                    if (orb.x < -orb.r) orb.x = width + orb.r;
+                    if (orb.x > width + orb.r) orb.x = -orb.r;
+                    if (orb.y < -orb.r) orb.y = height + orb.r;
+                    if (orb.y > height + orb.r) orb.y = -orb.r;
+
+                    const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.r);
+                    grad.addColorStop(0, orb.color);
+                    grad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Отрисовка звёзд
+                for (const s of stars) {
+                    s.phase += s.speed;
+                    const currentAlpha = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+                    ctx.fillStyle = `rgba(255, 248, 235, ${currentAlpha.toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Отрисовка падающих звёзд
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const st = shootingStars[i];
+                    st.x += Math.cos(st.angle) * st.speed;
+                    st.y += Math.sin(st.angle) * st.speed;
+                    st.life -= 0.016;
+
+                    if (st.life <= 0) {
+                        shootingStars.splice(i, 1);
+                        continue;
+                    }
+
+                    const tailX = st.x - Math.cos(st.angle) * st.len;
+                    const tailY = st.y - Math.sin(st.angle) * st.len;
+                    const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+                    grad.addColorStop(0, `rgba(255, 244, 217, ${st.life})`);
+                    grad.addColorStop(1, 'rgba(255, 244, 217, 0)');
+
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(st.x, st.y);
+                    ctx.lineTo(tailX, tailY);
+                    ctx.stroke();
+                }
+
+                // Круги от касаний
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const rp = ripples[i];
+                    rp.r += 1.5;
+                    rp.alpha -= 0.012;
+                    if (rp.alpha <= 0) {
+                        ripples.splice(i, 1);
+                        continue;
+                    }
+                    ctx.strokeStyle = `rgba(245, 194, 123, ${rp.alpha.toFixed(3)})`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Частицы и сердечки
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy -= 0.012;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    if (p.isHeart) {
+                        drawHeart(p.x, p.y, p.size, p.color, p.alpha);
+                    } else {
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * 0.35, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        })();
+
+        // 2. Переключатель атмосферы («Глубокая ночь» / «Тёплый закат»)
+        const themeToggle = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+        const themeIcon = document.getElementById('themeIcon');
+        let isSunset = false;
+
+        themeToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isSunset = !isSunset;
+            document.body.classList.toggle('sunset-mode', isSunset);
+            themeLabel.textContent = isSunset ? 'Тёплый закат' : 'Глубокая ночь';
+            themeIcon.style.transform = isSunset ? 'rotate(180deg)' : 'rotate(0deg)';
+            const rect = themeToggle.getBoundingClientRect();
+            window.createTouchMagic(rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
+        });
+
+        // 3. Раскрытие интерактивных карточек
+        const specCards = document.querySelectorAll('.spec-card');
+        specCards.forEach((card) => {
+            const toggleCard = () => {
+                const isActive = card.classList.toggle('active');
+                card.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+                const chevron = card.querySelector('.chevron');
+                if (chevron) {
+                    chevron.classList.toggle('rotate-180', isActive);
+                }
+            };
+
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleCard();
+            });
+
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleCard();
+                }
+            });
+        });
+
+        // 4. Кнопка «Нажми ✨», салют и всплывающая открытка
+        const sendWarmthBtn = document.getElementById('sendWarmthBtn');
+        const btnText = document.getElementById('btnText');
+        const wishBanner = document.getElementById('wishBanner');
+        const warmthPercent = document.getElementById('warmthPercent');
+        const loveModal = document.getElementById('loveModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const hugBackBtn = document.getElementById('hugBackBtn');
+        const hugStatus = document.getElementById('hugStatus');
+        let warmthLevel = 100;
+
+        function launchHeartSalute(originX, originY, bursts = 4) {
+            for (let i = 0; i < bursts; i++) {
+                setTimeout(() => {
+                    const offsetX = originX + (Math.random() - 0.5) * 160;
+                    const offsetY = originY + (Math.random() - 0.5) * 110;
+                    window.createTouchMagic(offsetX, offsetY, 12);
+                }, i * 130);
+            }
+        }
+
+        function openLoveModal() {
+            loveModal.classList.add('open');
+        }
+
+        function closeLoveModal() {
+            loveModal.classList.remove('open');
+        }
+
+        sendWarmthBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            warmthLevel += 100;
+            warmthPercent.textContent = `${warmthLevel}%`;
+
+            // Плавное заполнение кнопки
+            sendWarmthBtn.classList.add('filled');
+            btnText.textContent = 'Нажми ✨';
+
+            // Обновление подписи под кнопкой
+            wishBanner.style.opacity = '0';
+            setTimeout(() => {
+                wishBanner.textContent = 'Я всегда рядом ✨';
+                wishBanner.classList.remove('text-amber-100/75');
+                wishBanner.classList.add('text-amber-200', 'font-medium');
+                wishBanner.style.opacity = '1';
+            }, 200);
+
+            // Салют из сердечек
+            const rect = sendWarmthBtn.getBoundingClientRect();
+            launchHeartSalute(rect.left + rect.width / 2, rect.top, 4);
+
+            // Открываем всплывающую открытку
+            openLoveModal();
+        });
+
+        // Кнопка «Обнять в ответ 🤍» внутри открытки
+        hugBackBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            warmthLevel += 100;
+            warmthPercent.textContent = `${warmthLevel}%`;
+
+            hugStatus.style.opacity = '1';
+            hugBackBtn.textContent = 'Обнять ещё раз 🤍';
+
+            const rect = hugBackBtn.getBoundingClientRect();
+            launchHeartSalute(rect.left + rect.width / 2, rect.top, 5);
+        });
+
+        // Закрытие открытки по крестику или по клику на тёмный фон
+        closeModalBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeLoveModal();
+        });
+
+        loveModal.addEventListener('click', (e) => {
+            if (e.target === loveModal) {
+                closeLoveModal();
+            }
+        });
+    </script>
+</body>
+</html>
